@@ -1,0 +1,5 @@
+node_modules/
+dist/
+lg-home-check/verified-home.png
+*.log
+.env

@@ -1,0 +1,11 @@
+body{min-height:100vh;background:#101a2b;background-attachment:fixed;background-size:cover}
+body.aurora{background-image:radial-gradient(ellipse at 85% 12%,rgba(35,217,170,.42),transparent 55%),radial-gradient(ellipse at 15% 85%,rgba(102,69,213,.55),transparent 60%),linear-gradient(135deg,#081827,#14273b)}
+body.ocean{background-image:radial-gradient(ellipse at 95% 10%,#168f9c,transparent 65%),linear-gradient(140deg,#07192f,#164570 65%,#082337)}
+body.sunset{background-image:radial-gradient(ellipse at 90% 15%,#c46c50,transparent 60%),linear-gradient(145deg,#211632,#57345a 60%,#201b39)}
+body.space{background-image:radial-gradient(ellipse at 80% 20%,#573888,transparent 55%),radial-gradient(ellipse at 15% 85%,#213f72,transparent 65%),linear-gradient(135deg,#090e20,#1c1530)}
+body.light{background-image:linear-gradient(130deg,#dceef2,#bdcee8);color:#14243b}body.light small,body.light footer,body.light #status{color:#344966}
+header{margin-bottom:32px}header small{letter-spacing:4px;font-size:20px}h1{font-size:64px;margin:28px 0}#clock{font-size:48px;font-weight:300}
+button{background:rgba(17,30,51,.78);border:1px solid rgba(215,236,255,.24);box-shadow:0 12px 30px rgba(0,0,0,.15);transition:background .15s}
+#menu button{height:172px;border-radius:22px;padding:32px;font-size:32px;background:linear-gradient(135deg,rgba(77,107,137,.65),rgba(16,29,49,.88))}
+button:focus{outline:3px solid #8df4df;background:rgba(57,101,120,.95);box-shadow:0 0 28px rgba(79,222,193,.23)}
+.appearance{padding:16px 0 25px;border-bottom:1px solid rgba(255,255,255,.2);margin-bottom:24px}.appearance button{min-width:200px}.appearance button[aria-pressed=true]{border:3px solid #8df4df}.appearance p{font-size:22px;color:inherit}
