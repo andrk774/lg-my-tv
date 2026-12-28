@@ -36,7 +36,7 @@ play=function(item){
   var pause=button('Пауза / воспроизведение',function(){if(v.paused){var promise=v.play();if(promise&&promise.catch)promise.catch(function(){message('Воспроизведение недоступно. Нажмите «Повторить».');});}else v.pause();},controls);
   pause.setAttribute('aria-label','Пауза или воспроизведение');
   button('Повторить',function(){remember(session,true);play(item);},controls);
-  button('С начала',function(){if(isFinite(v.duration)&&v.duration>0){v.currentTime=0;history=history.filter(function(x){return x.url!==item.url;});persist();}},controls);
+  button('С начала',function(){if(isFinite(v.duration)&&v.duration>0){v.currentTime=0;session.finished=false;session.lastSave=0;history=history.filter(function(x){return x.url!==item.url;});persist();}},controls);
   var tracks=document.createElement('div');tracks.className='media-tracks';view.appendChild(tracks);
   function trackMenu(label,list,audio){
     if(!list||(!audio&&!list.length)||(audio&&list.length<2))return;
@@ -56,6 +56,7 @@ play=function(item){
   v.addEventListener('waiting',function(){message('Буферизация…');});
   v.addEventListener('stalled',function(){message('Источник не передаёт данные. Подождите или повторите загрузку.');});
   v.addEventListener('playing',function(){message('');});
+  v.addEventListener('play',function(){if(current()&&v.currentTime<v.duration){session.finished=false;session.lastSave=0;}});
   v.addEventListener('error',function(){message('Не удалось воспроизвести. Проверьте адрес, доступность и поддержку формата телевизором.');});
   v.addEventListener('ended',function(){if(!current())return;session.finished=true;history=history.filter(function(x){return x.url!==item.url;});persist();message('Просмотр завершён.');});
   v.src=item.url;renderTracks();focusFirst();
