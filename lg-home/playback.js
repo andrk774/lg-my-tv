@@ -7,9 +7,20 @@ try { var saved=JSON.parse(localStorage.getItem(storageKey)||'[]');
 }catch(e){}
 function persist(){try{localStorage.setItem(storageKey,JSON.stringify(history));}catch(e){statusNode.textContent='Продолжение просмотра не сохранено: локальная память недоступна.';}}
 function entry(url){return history.filter(function(x){return x.url===url;})[0];}
+// Never offer a resume point that loadedmetadata would refuse to seek to.
+function resumable(position,duration){return position<duration-2;}
+function forget(url){
+  if(!entry(url))return;
+  history=history.filter(function(x){return x.url!==url;});persist();
+}
 function remember(session,force){
   var v=session.video,now=Date.now();
   if(session.item.kind!=='Видео'||session.finished||!isFinite(v.duration)||v.duration<=0||!isFinite(v.currentTime)||v.currentTime<=0)return;
+  if(!resumable(v.currentTime,v.duration)){
+    session.lastSave=0;
+    forget(session.item.url);
+    return;
+  }
   if(!force&&now-session.lastSave<5000)return;
   session.lastSave=now;history=history.filter(function(x){return x.url!==session.item.url;});
   history.unshift({url:session.item.url,position:v.currentTime,updated:now});history=history.slice(0,100);persist();
@@ -36,7 +47,7 @@ play=function(item){
   var pause=button('Пауза / воспроизведение',function(){if(v.paused){var promise=v.play();if(promise&&promise.catch)promise.catch(function(){message('Воспроизведение недоступно. Нажмите «Повторить».');});}else v.pause();},controls);
   pause.setAttribute('aria-label','Пауза или воспроизведение');
   button('Повторить',function(){remember(session,true);play(item);},controls);
-  button('С начала',function(){if(isFinite(v.duration)&&v.duration>0){v.currentTime=0;session.finished=false;session.lastSave=0;history=history.filter(function(x){return x.url!==item.url;});persist();}},controls);
+  button('С начала',function(){if(isFinite(v.duration)&&v.duration>0){v.currentTime=0;session.finished=false;session.lastSave=0;forget(item.url);}},controls);
   var tracks=document.createElement('div');tracks.className='media-tracks';view.appendChild(tracks);
   function trackMenu(label,list,audio){
     if(!list||(!audio&&!list.length)||(audio&&list.length<2))return;
@@ -50,7 +61,16 @@ play=function(item){
   }
   function renderTracks(){if(!current())return;tracks.textContent='';trackMenu('Звуковая дорожка',v.audioTracks,true);trackMenu('Субтитры',v.textTracks,false);if(!tracks.children.length){var note=document.createElement('p');note.className='track-note';note.textContent='Дополнительные дорожки не предоставлены источником или браузером телевизора.';tracks.appendChild(note);}}
   [v.audioTracks,v.textTracks].forEach(function(list){if(list&&list.addEventListener){list.addEventListener('addtrack',renderTracks);list.addEventListener('removetrack',renderTracks);}});
-  v.addEventListener('loadedmetadata',function(){if(!current())return;var h=item.kind==='Видео'?entry(item.url):null;if(h&&isFinite(v.duration)&&h.position<v.duration-2){try{v.currentTime=h.position;}catch(e){message('Не удалось восстановить позицию. Можно начать просмотр сначала.');}}renderTracks();});
+  v.addEventListener('loadedmetadata',function(){
+    if(!current())return;
+    var h=item.kind==='Видео'?entry(item.url):null;
+    if(h&&isFinite(v.duration)&&v.duration>0){
+      if(resumable(h.position,v.duration)){
+        try{v.currentTime=h.position;}catch(e){message('Не удалось восстановить позицию. Можно начать просмотр сначала.');}
+      }else forget(item.url);
+    }
+    renderTracks();
+  });
   v.addEventListener('timeupdate',function(){if(current())remember(session,false);});
   v.addEventListener('pause',function(){if(current())remember(session,true);});
   v.addEventListener('waiting',function(){message('Буферизация…');});
@@ -58,7 +78,7 @@ play=function(item){
   v.addEventListener('playing',function(){message('');});
   v.addEventListener('play',function(){if(current()&&v.currentTime<v.duration){session.finished=false;session.lastSave=0;}});
   v.addEventListener('error',function(){message('Не удалось воспроизвести. Проверьте адрес, доступность и поддержку формата телевизором.');});
-  v.addEventListener('ended',function(){if(!current())return;session.finished=true;history=history.filter(function(x){return x.url!==item.url;});persist();message('Просмотр завершён.');});
+  v.addEventListener('ended',function(){if(!current())return;session.finished=true;forget(item.url);message('Просмотр завершён.');});
   v.src=item.url;renderTracks();focusFirst();
 };
 document.addEventListener('keydown',function(e){if(e.keyCode!==461&&e.keyCode!==27)return;e.preventDefault();e.stopImmediatePropagation();
